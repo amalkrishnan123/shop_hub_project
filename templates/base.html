@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopHub - Modern E-Commerce{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="{% url 'home' %}" class="logo">🛍️ ShopHub</a>
+            
+            <form action="{% url 'products:product_list' %}" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Search products..." class="search-input" value="{{ query|default:'' }}">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </form>
+            
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'products:product_list' %}">Products</a></li>
+                
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+                    <li><a href="{% url 'orders:order_history' %}">Orders</a></li>
+                    <li><a href="{% url 'accounts:logout' %}">Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                    <li><a href="{% url 'accounts:register' %}">Register</a></li>
+                {% endif %}
+                
+                <li class="cart-badge">
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary btn-sm">
+                        🛒 Cart
+                        {% if cart|length > 0 %}
+                            <span class="cart-count">{{ cart|length }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2025 ShopHub. Built with Django & Modern Web Design.</p>
+            <p class="text-muted">Your Premium E-Commerce Destination</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Auto-hide messages after 5 seconds
+        setTimeout(() => {
+            const messages = document.querySelector('.messages');
+            if (messages) {
+                messages.style.opacity = '0';
+                messages.style.transition = 'opacity 0.5s';
+                setTimeout(() => messages.remove(), 500);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
